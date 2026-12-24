@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Spoof Admin Panel</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background:#0f1115; color:#e6e8ee; display:grid; place-items:center; min-height:100vh; margin:0; }
+    .card { width:100%; max-width:420px; background:#171a21; border:1px solid #262b36; border-radius:12px; padding:24px; display:grid; gap:12px; }
+    input, select, button { padding:10px 12px; border-radius:8px; border:1px solid #2d3340; background:#0f1115; color:#fff; font-size:14px; }
+    button { background:#3b82f6; border:none; font-weight:600; cursor:pointer; }
+    pre { background:#0b0d11; padding:12px; border-radius:8px; overflow:auto; font-size:12px; margin:0; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2 style="margin:0">Key Üretici</h2>
+    <input id="pass" type="password" placeholder="Admin şifresi" />
+    <select id="plan">
+      <option value="1d">1 Gün (1d)</option>
+      <option value="7d">7 Gün (7d)</option>
+      <option value="lifetime">Sınırsız (lifetime)</option>
+    </select>
+    <button id="btn">Key Üret</button>
+    <pre id="out">Hazır</pre>
+  </div>
+  <script>
+    document.getElementById('btn').onclick = async () => {
+      const out = document.getElementById('out');
+      out.textContent = 'İstek gönderiliyor...';
+      try {
+        const res = await fetch('/api/admin', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-password': document.getElementById('pass').value
+          },
+          body: JSON.stringify({ action: 'create', plan_type: document.getElementById('plan').value })
+        });
+        const data = await res.json();
+        out.textContent = JSON.stringify(data, null, 2);
+      } catch (e) {
+        out.textContent = String(e);
+      }
+    };
+  </script>
+</body>
+</html>
